@@ -1,223 +1,312 @@
+/* ---------------------------------------------------------------
+   Design system — modern light/dark theme, file:// safe.
+   Dark mode is activated by <html data-theme="dark"> (set by main.ts);
+   a prefers-color-scheme fallback keeps the site dark before/without JS.
+ ----------------------------------------------------------------*/
+
 * {
     margin: 0;
     box-sizing: border-box;
 }
 
-p {
-    margin: 10px;
-    line-height: 1.5em;
+:root {
+    --bg: #f5f6f9;
+    --surface: #ffffff;
+    --border: #e2e5ee;
+    --text: #1c2130;
+    --text-muted: #5b6478;
+    --accent: #5b5ef4;
+    --accent-strong: #4348d6;
+    --accent-soft: rgba(91, 90, 244, 0.10);
+    --on-accent: #ffffff;
+    --header-bg: rgba(245, 246, 249, 0.82);
+    --shadow-sm: 0 1px 2px rgba(23, 28, 45, 0.06);
+    --shadow-md: 0 12px 32px -14px rgba(23, 28, 45, 0.18);
+
+    font-family: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+:root[data-theme='dark'] {
+    --bg: #0b0e14;
+    --surface: #121723;
+    --border: #263042;
+    --text: #dbe2ef;
+    --text-muted: #94a0b8;
+    --accent: #8a8ff8;
+    --accent-strong: #a5abfc;
+    --accent-soft: rgba(138, 143, 248, 0.16);
+    --on-accent: #0b0e14;
+    --header-bg: rgba(11, 14, 20, 0.78);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 16px 36px -16px rgba(0, 0, 0, 0.45);
+}
+
+/* Fallback before main.ts runs (or if scripting is blocked). */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --bg: #0b0e14;
+        --surface: #121723;
+        --border: #263042;
+        --text: #dbe2ef;
+        --text-muted: #94a0b8;
+        --accent: #8a8ff8;
+        --accent-strong: #a5abfc;
+        --accent-soft: rgba(138, 143, 248, 0.16);
+        --on-accent: #0b0e14;
+        --header-bg: rgba(11, 14, 20, 0.78);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 16px 36px -16px rgba(0, 0, 0, 0.45);
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100dvh;
+    line-height: 1.65;
+}
+
+h1, h2, h3 {
+    font-weight: 700;
+    letter-spacing: -0.015em;
 }
 
 h1 {
-    margin: 10px;
-    font-size: 2rem;
+    font-size: clamp(2rem, 4vw, 2.9rem);
 }
 
 h2 {
-    font-size: 1.5rem;
-    margin: 10px;
+    font-size: 1.35rem;
 }
 
-:root {
-    --background-colour: rgb(234, 220, 191);
-    --primary-colour: rgb(250, 245, 239);
-    --button-colour: rgb(236, 219, 201);
-    --button-hover-colour: rgb(215, 200, 190);
-    --text-colour: rgb(69, 40, 15);
-    --hyperlink-text-colour: rgb(0, 84, 211);
-
-    background-color: var(--background-colour);
-    font-family: Arial, Helvetica, sans-serif;
-    color: var(--text-colour);
+p {
+    margin-block: 0.75em 0;
 }
 
-nav {
-    display: flex;
-    max-width: 740px;
-    margin: auto;
+a {
+    color: var(--accent-strong);
+    text-decoration: none;
 }
 
 main {
-    padding-top: 44px;
-    max-width: 750px;
-    margin: auto;
+    max-width: 960px;
+    margin-inline: auto;
+    padding: 24px 24px 80px;
+}
+
+#main-section {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* ---------------- Header / navigation ---------------- */
+
+#navigation-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--header-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+}
+
+/* space-between pushes the left group against the nav's left padding and the
+   right group against its right padding, so the distance from each viewport
+   edge is identical on both sides at every width. */
+#navigation-header nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+    margin-inline: auto;
+    padding: 10px 24px;
 }
 
 #left-nav-buttons,
 #right-nav-buttons {
-    display: inline-flex;
-    align-items: center;
-    flex-grow: 1;
-    padding: 0 10px;
-    gap: 5px;
-    list-style-type: none;
-}
-
-#left-nav-buttons {
-    justify-content: left;
-}
-
-#right-nav-buttons {
-    justify-content: right;
-}
-
-#navigation-header {
-    width: 100%;
-    background-color: var(--primary-colour);
-    position: fixed;
-    z-index: 1;
-    padding: 10px 0;
-}
-
-#button-group {
-    display: inline-flex;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100%;
-    padding: 10px 10px 0 10px;
-    list-style-type: none;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.generic-button {
-    scale: 1;
-    color: var(--text-colour);
-    border-radius: 2em;
-    min-width: 90px;
-    height: auto;
-    background-color: var(--button-colour);
-    border: none;
-    font-size: 1rem;
-    padding: 10px;
     display: flex;
     align-items: center;
-    gap: 5px;
-    justify-content: center;
+    gap: 6px;
+    list-style: none;
+    /* The UA default ul padding-inline-start (40px) would inset the groups'
+       first buttons from their edge. */
+    padding: 0;
 }
 
-.animatable {
-    transition: scale 0.1s ease-in, background-color 0.333s ease-out;
-}
+/* ---------------- Buttons ---------------- */
 
+.generic-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--text);
+    /* Explicit family overrides the UA button defaults (Chromium's Arial,
+       Firefox's MS Shell Dlg 2) so <button> variants render like links. */
+    font-family: inherit;
+    font-size: 1rem;
+    /* Regular is the only face present in every system font set, keeping
+       rendering identical across engines (a 500 weight renders as Semibold
+       on Chromium but stays Regular on Gecko when no Medium face exists). */
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease, transform 0.12s ease;
+}
 
 .generic-button:hover {
-    background-color: var(--button-hover-colour);
-    cursor: pointer;
-    text-decoration: none;
+    background-color: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-#main-section {
-    margin: 48px 16px;
-    background-color: var(--primary-colour);
-    border-radius: 25px;
-    padding: 10px;
+.generic-button:active {
+    transform: scale(0.97);
 }
 
-a:hover {
-    text-decoration: underline;
+.generic-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
-a {
-    color: var(--hyperlink-text-colour);
+/* Selected state: an accent outline + soft glow ring around the button only.
+   Content color and weight stay normal, so labels are never lost on any
+   surface (no more white-on-white or near-black-on-dark ghost pills). */
+.generic-button.selected-button {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent),
+        0 6px 18px -9px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-.selected-button {
-    background-color: var(--button-hover-colour);
+.generic-button.selected-button:hover {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent),
+        0 8px 20px -10px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
-a {
-    text-decoration: none;
+#navigation-header .generic-button svg,
+#navigation-header .generic-button span {
+    pointer-events: none;
 }
 
-.new-post-button {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0px;
-    margin: 10px 0px;
-}
-
-.new-post-button a {
-    text-decoration: none;
-}
-
-.new-post-button span {
-    text-align: left;
-}
-
-.new-post-button h2,
-.new-post-button p {
-    margin: 5px 10px;
-}
-
-.new-post-button h2:hover {
-    text-decoration: underline;
-}
-
-.new-post-button p:last-child {
-    color: var(--hyperlink-text-colour);
-}
-
-.new-post-button p:last-child:hover {
-    text-decoration: underline;
-}
-
-.archive-button {
-    justify-content: flex-start;
-}
-
-.archive-button p {
-    margin: 5px 10px;
-}
-
-.archive-button p:first-child {
-    color: var(--hyperlink-text-colour);
-    flex-grow: 1;
-}
-
-.archive-button p:first-child:hover {
-    text-decoration: underline;
-}
-
-.gray-text {
-    color: rgb(128, 128, 128);
-}
-
-.content-container {
-    background-color: var(--button-colour);
-    border-radius: 25px;
-    padding: 10px;
+.no-wrap {
+    white-space: nowrap;
 }
 
 .hide-element {
-    display: none;
+    display: none !important;
 }
 
-@media only screen and (max-width: 600px) {
+/* ---------------- Contact buttons (about page) ---------------- */
 
-    #left-nav-buttons,
-    #right-nav-buttons,
-    #button-group {
-        justify-content: center;
-    }
+#button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+}
 
-    nav {
+/* Solid card treatment for contact buttons (Email/GitHub/Discord). Blog tabs
+   are excluded so they keep the same ghost look as the header nav buttons —
+   transparent base, accent outline + glow ring only when selected — making
+   both button groups read identically in either theme. */
+#button-group .generic-button:not(.button-group-one) {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.gray-text {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+/* ---------------- List entries (blog & project cards) ---------------- */
+
+/* Turns a card anchor into a solid, rounded-square card (overrides the pill
+   radius and transparent fill inherited from .generic-button): padding keeps
+   every line of content inside the corners instead of spilling out. */
+.list-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    border-radius: 12px;
+    background-color: var(--surface);
+    padding: 18px 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+a.list-entry:hover {
+    background-color: var(--surface);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    box-shadow: var(--shadow-md);
+}
+
+
+
+/* Trailing call-to-action lines ("Read More" / "Link") read as highlighted
+   hyperlinks — the same accent-strong colour the site's real links use. */
+.card-link {
+    color: var(--accent-strong);
+}
+
+/* Archive entries read as a single row (not the stacked column above): title
+   flush left, date flush right on the same line. The paragraph margins are
+   zeroed so both lines sit dead-centre vertically — otherwise the body-copy
+   top margin would push them toward the card's bottom edge. */
+#archive-section .list-entry {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#archive-section .list-entry > p {
+    margin-block: 0;
+}
+
+/* The blog's two content sections keep the same 28px title→content gap that
+   the Projects page gets from #main-section's column gap, instead of stacking
+   each heading flush against the first card. */
+#new-posts-section,
+#archive-section {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* About Me page only: the contact button row aligns with the start of the
+   intro text, so its first button starts right where the title does. */
+#main-section article + #button-group {
+    justify-content: flex-start;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 720px) {
+    #navigation-header nav {
         flex-wrap: wrap;
+        justify-content: center;
         gap: 10px;
     }
 
-    main {
-        padding-top: 92px;
+    /* Blog tab pills align horizontally like the header buttons above the
+       same threshold — centered instead of left-aligned. Scoped with :has()
+       so the home page's contact button group is untouched. */
+    #button-group:has(.button-group-one) {
+        justify-content: center;
     }
-}
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background-colour: rgb(28, 28, 26);
-        --primary-colour: rgb(35, 35, 32);
-        --button-colour: rgb(47, 47, 42);
-        --button-hover-colour: rgb(65, 65, 58);
-        --text-colour: rgb(211, 211, 211);
-        --hyperlink-text-colour: rgb(110, 168, 254);
+    main {
+        padding-inline: 16px;
     }
 }
